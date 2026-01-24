@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raccoon's Blueberry Quest - The Twilight Marsh</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #1a1a2e; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: Arial, sans-serif; }
+        .game-container { position: relative; background: #000; border: 4px solid #e94560; border-radius: 8px; }
+        canvas { display: block; }
+        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.9); color: #fff; text-align: center; z-index: 10; padding: 20px; }
+        .overlay h1 { font-size: 24px; color: #e94560; margin-bottom: 10px; }
+        .overlay h2 { font-size: 16px; color: #ffd700; margin-bottom: 15px; }
+        .overlay p { font-size: 12px; color: #7ec8e3; margin: 8px 0; max-width: 600px; line-height: 1.6; }
+        .overlay .story { font-size: 11px; color: #aaa; font-style: italic; margin: 15px 0; max-width: 550px; line-height: 1.8; }
+        .hidden { display: none !important; }
+        .hud { position: absolute; top: 10px; left: 10px; font-size: 14px; z-index: 5; color: #fff; }
+        .hud2 { position: absolute; top: 10px; right: 10px; font-size: 14px; z-index: 5; color: #fff; text-align: right; }
+        .score-hud { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-size: 16px; z-index: 5; color: #ffd700; }
+        .hint { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #888; }
+        .menu-btn { padding: 12px 25px; margin: 8px; cursor: pointer; font-size: 14px; border: 2px solid #666; background: #222; color: #fff; border-radius: 5px; }
+        .menu-btn:hover, .menu-btn.selected { border-color: #e94560; background: #4a1942; }
+        .dialogue { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.95); border: 2px solid #50fa7b; border-radius: 10px; padding: 15px 25px; max-width: 600px; z-index: 20; color: #fff; font-size: 13px; text-align: center; }
+        .dialogue .speaker { color: #50fa7b; font-size: 11px; margin-bottom: 8px; }
+        .blink { animation: blink 1s step-end infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <canvas id="canvas" width="1000" height="700"></canvas>
+        <div class="hud" id="hud">Rascal ❤️❤️❤️</div>
+        <div class="hud2 hidden" id="hud2">Rusty ❤️❤️❤️</div>
+        <div class="score-hud" id="score">🫐 0</div>
+        <div class="hint" id="hint">R Restart | M Menu | ⌨️ Arrows Move | Space Jump | E Talk/Shoot | ↓ Dismount</div>
+        
+        <div class="overlay" id="title">
+            <h1>🦝 RACCOON'S BLUEBERRY QUEST 🫐</h1>
+            <h2>~ The Twilight Marsh ~</h2>
+            <p class="story">"Long ago, in a hollow of an ancient oak, two raccoon brothers discovered their grandmother's map to the legendary Golden Blueberry — a magical fruit said to grant one wish to whoever finds it..."</p>
+            <p class="story">"But the path leads through the treacherous Twilight Marsh, where murky waters fill every gap, Space Bears patrol the skies, and the Elephant Kings guard the final passage..."</p>
+            <p class="story">"Seek out the Penguin Spies hidden throughout the marsh — each one carries a MYSTERY GIFT that will aid your journey!"</p>
+            <p style="color:#50fa7b; margin-top: 20px;" class="blink">Press SPACE or A Button to Begin</p>
+        </div>
+        
+        <div class="overlay hidden" id="select">
+            <h1>Choose Your Heroes</h1>
+            <p style="color:#aaa">RASCAL (Gray) - Brave but terrified of heights<br>RUSTY (Brown) - Fearless but distracted by food</p>
+            <button class="menu-btn selected" id="b1">🦝 Solo Adventure (Rascal)</button>
+            <button class="menu-btn" id="b2">🦝🦝 Brothers United (2 Players)</button>
+            <p style="font-size:10px; color:#888; margin-top:15px">
+                P1: Arrows + Space + E + ↓ &nbsp;|&nbsp; P2: WASD + Q + S<br>
+                🎮 Xbox: D-Pad/Stick + A + X + B<br>
+                🐧 Talk to Penguins for MYSTERY POWERS!
+            </p>
+            <p style="color:#50fa7b; margin-top: 15px;" class="blink">Press SPACE or A to Confirm</p>
+        </div>
+        
+        <div class="overlay hidden" id="gameover">
+            <h1>The Marsh Claims Another...</h1>
+            <p class="story">"The murky waters of the Twilight Marsh swallow many who dare to cross. But legends say the bravest always find their way back..."</p>
+            <p style="color:#50fa7b; margin-top: 20px;" class="blink">Press SPACE or A to Try Again</p>
+        </div>
+        
+        <div class="overlay hidden" id="win">
+            <h1>🎉 The Golden Blueberry! 🎉</h1>
+            <p class="story">"As your paws touched the legendary fruit, golden light exploded across the Twilight Marsh. The waters calmed, the Space Bears bowed, and the Elephant Kings trumpeted in celebration..."</p>
+            <p class="story">"You wished for peace — and peace was granted. The Penguin Intelligence Agency saluted from the shadows. Grandma would be proud."</p>
+            <p id="finalScore" style="color:#ffd700; font-size:18px; margin: 15px 0;">Score: 0</p>
+            <p style="color:#50fa7b;" class="blink">Press SPACE or A to Play Again</p>
+        </div>
+        
+        <div class="dialogue hidden" id="dialogue">
+            <div class="speaker" id="speaker">Gerald 🐧</div>
+            <div id="dtext">Hello!</div>
+            <p style="color:#888;font-size:9px;margin-top:8px">Press E/Q/X or Space/A to continue</p>
+        </div>
+    </div>
+<script>
+const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
+const W = 5000, G = 0.6, SPD = 5, JMP = -14, JMPB = -20;
+let state = 'title', nPlayers = 1, sel = 1, players = [], platforms = [], enemies = [], penguins = [], projectiles = [], checkpoints = [], particles = [], items = [], waterPits = [], cameraX = 0, score = 0, dialogue = null, dqueue = [];
+let keys = {}, gpStates = [{}, {}], gpConnected = 0;
+let pendingGift = null; // Gift to give after dialogue ends
+
+// Penguin data: name, gift type, mystery description, reveal lines
+const penguinData = [
+    {name: "Gerald", gift: "water", mystery: "a mysterious BLUE ARTIFACT", lines: [
+        "Welcome to the Twilight Marsh, brave traveler!",
+        "I'm Gerald, chief of the Penguin Intelligence Agency.",
+        "I've been saving something special for someone worthy...",
+        "✨ *hands over a mysterious blue artifact* ✨",
+        "It's a WATER BLASTER! Stuns enemies from a distance!",
+        "Press E or X to shoot. Use it wisely!"
+    ]},
+    {name: "Penny", gift: "boots", mystery: "enchanted CRIMSON FOOTWEAR", lines: [
+        "Oh my! *adjusts tiny spectacles* A real hero!",
+        "I've guarded this treasure for many years...",
+        "✨ *reveals enchanted crimson footwear* ✨",
+        "SUPER JUMP BOOTS! You'll leap twice as high!",
+        "Perfect for reaching those impossible platforms!",
+        "The Space Bears will never catch you now!"
+    ]},
+    {name: "Pete", gift: "tamer", mystery: "an ancient GOLDEN RELIC", lines: [
+        "Psst! Over here! I have classified intel AND a gift!",
+        "The Elephant Kings look scary, but they want friends...",
+        "✨ *presents an ancient golden relic* ✨",
+        "The ELEPHANT TAMER! Stomp on an Elephant King's head with this!",
+        "They'll become your loyal mount! Press ↓/S/B to dismount!",
+        "You can TRAMPLE enemies while riding! Go get 'em!"
+    ]},
+    {name: "Gwen", gift: "cape", mystery: "a flowing PURPLE TREASURE", lines: [
+        "*waves flipper excitedly* You made it this far!",
+        "I knew you were special. That's why I saved this...",
+        "✨ *unfurls a flowing purple treasure* ✨",
+        "The HERO'S CAPE! Hold jump while falling to GLIDE!",
+        "Float gracefully over the water pits!",
+        "You're like a majestic flying raccoon now!"
+    ]},
+    {name: "Gerald Jr.", gift: "helmet", mystery: "shiny PROTECTIVE GEAR", lines: [
+        "My dad Gerald told me you'd come!",
+        "He said to give this to the bravest raccoon I meet!",
+        "✨ *reveals shiny protective gear* ✨",
+        "A KNIGHT'S HELMET! It blocks ONE hit from enemies!",
+        "Better than losing a life, right?",
+        "We penguins are secret spies, but shhh! Don't tell!"
+    ]},
+    {name: "Professor Waddle", gift: "armor", mystery: "legendary GOLDEN PROTECTION", lines: [
+        "Ah yes! According to my calculations, you need THIS!",
+        "I've studied this artifact for decades...",
+        "✨ *bestows legendary golden protection* ✨",
+        "The ARMOR OF HEARTS! Full health restore + temporary invincibility!",
+        "My research shows 99.7% effectiveness!",
+        "SCIENCE BELIEVES IN YOU! Now go get that blueberry!"
+    ]}
+];
+
+function pollGamepads() {
+    try {
+        const gps = navigator.getGamepads ? navigator.getGamepads() : [];
+        gpConnected = 0;
+        for (let i = 0; i < 2; i++) {
+            const gp = gps[i];
+            if (gp) {
+                gpConnected++;
+                const prev = {...gpStates[i]};
+                const lx = Math.abs(gp.axes[0]) > 0.3 ? gp.axes[0] : 0;
+                const ly = Math.abs(gp.axes[1]) > 0.3 ? gp.axes[1] : 0;
+                gpStates[i] = {
+                    left: lx < -0.3 || (gp.buttons[14] && gp.buttons[14].pressed),
+                    right: lx > 0.3 || (gp.buttons[15] && gp.buttons[15].pressed),
+                    up: ly < -0.3 || (gp.buttons[12] && gp.buttons[12].pressed),
+                    down: ly > 0.3 || (gp.buttons[13] && gp.buttons[13].pressed),
+                    jump: gp.buttons[0] && gp.buttons[0].pressed,
+                    shoot: gp.buttons[2] && gp.buttons[2].pressed,
+                    dismount: (gp.buttons[1] && gp.buttons[1].pressed) || ly > 0.5,
+                    jumpPressed: (gp.buttons[0] && gp.buttons[0].pressed) && !prev.jump,
+                    shootPressed: (gp.buttons[2] && gp.buttons[2].pressed) && !prev.shoot,
+                    dismountPressed: ((gp.buttons[1] && gp.buttons[1].pressed) && !prev.dismount)
+                };
+            } else {
+                gpStates[i] = {};
+            }
+        }
+        const hint = document.getElementById('hint');
+        if (gpConnected >= 2) {
+            hint.textContent = '🎮🎮 Co-op Ready! | A Jump | X Talk/Shoot | B Dismount';
+            hint.style.color = '#50fa7b';
+        } else if (gpConnected === 1) {
+            hint.textContent = '🎮 Controller Ready | A Jump | X Talk/Shoot | B Dismount';
+            hint.style.color = '#ffcc00';
+        } else {
+            hint.textContent = '⌨️ Arrows Move | Space Jump | E Talk/Shoot | ↓ Dismount';
+            hint.style.color = '#888';
+        }
+    } catch(e) {}
+}
+
+function showD(s, lines, gift) { 
+    dqueue = [...lines]; 
+    dialogue = s; 
+    pendingGift = gift || null;
+    document.getElementById('speaker').textContent = s + ' 🐧'; 
+    document.getElementById('dtext').textContent = dqueue[0]; 
+    document.getElementById('dialogue').classList.remove('hidden'); 
+}
+
+function advD() { 
+    if (!dialogue) return; 
+    dqueue.shift(); 
+    if (!dqueue.length) { 
+        document.getElementById('dialogue').classList.add('hidden'); 
+        dialogue = null;
+        // Give the gift after dialogue ends
+        if (pendingGift) {
+            for (let p of players) {
+                if (p.lives > 0) {
+                    applyGift(p, pendingGift);
+                }
+            }
+            pendingGift = null;
+        }
+    } else {
+        document.getElementById('dtext').textContent = dqueue[0]; 
+    }
+}
+
+function applyGift(player, giftType) {
+    switch(giftType) {
+        case 'boots': player.boots = true; break;
+        case 'cape': player.cape = true; break;
+        case 'helmet': player.helmet = true; break;
+        case 'armor': player.lives = 3; player.inv = 180; break;
+        case 'water': player.ammo += 8; break;
+        case 'tamer': player.tamer = true; break;
+    }
+    // Particle explosion
+    for (let k = 0; k < 25; k++) {
+        let p = new Particle(player.x + player.w/2, player.y + player.h/2, '#ffd700', 5);
+        p.vy = -Math.random() * 8;
+        particles.push(p);
+    }
+    score += 200;
+    updScore();
+    updHUD();
+}
+
+class Particle { constructor(x,y,c,sz) { this.x=x; this.y=y; this.c=c; this.vx=(Math.random()-0.5)*6; this.vy=(Math.random()-0.5)*6-2; this.life=30; this.sz=sz||3; } update() { this.x+=this.vx; this.y+=this.vy; this.vy+=0.2; this.life--; } draw() { ctx.globalAlpha=this.life/30; ctx.fillStyle=this.c; ctx.beginPath(); ctx.arc(this.x-cameraX,this.y,this.sz,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1; } }
+
+class WaterPit { constructor(x,w) { this.x=x; this.w=w; this.t=Math.random()*Math.PI*2; } update() { this.t+=0.03; } draw() {
+ctx.fillStyle='#0a3d5c'; ctx.fillRect(this.x-cameraX,620,this.w,100);
+ctx.fillStyle='#1a6b8a'; ctx.beginPath(); ctx.moveTo(this.x-cameraX,620);
+for(let i=0;i<=this.w;i+=20) { ctx.lineTo(this.x-cameraX+i,615+Math.sin(this.t+i*0.05)*5); }
+ctx.lineTo(this.x-cameraX+this.w,660); ctx.lineTo(this.x-cameraX,660); ctx.fill();
+ctx.fillStyle='rgba(100,200,255,0.3)';
+for(let i=30;i<this.w-30;i+=80) { ctx.beginPath(); ctx.ellipse(this.x-cameraX+i+Math.sin(this.t+i)*10,618+Math.sin(this.t*2+i)*3,30,5,0,0,Math.PI*2); ctx.fill(); }
+ctx.fillStyle='rgba(150,220,255,0.5)';
+for(let i=0;i<4;i++) { let bx=this.x+40+i*this.w/5+Math.sin(this.t*2+i)*25; let by=640-Math.abs(Math.sin(this.t*3+i*2))*35; ctx.beginPath(); ctx.arc(bx-cameraX,by,4+Math.sin(this.t+i)*2,0,Math.PI*2); ctx.fill(); } } }
+
+class Penguin { 
+    constructor(x, y, dataIndex) { 
+        this.x = x; 
+        this.y = y; 
+        this.dataIndex = dataIndex;
+        this.data = penguinData[dataIndex];
+        this.t = 0; 
+        this.talked = false;
+        this.giftGiven = false;
+        this.sparkle = 0;
+    } 
+    update() { this.t += 0.1; this.sparkle += 0.15; } 
+    draw() { 
+        // Mystery gift glow if not yet claimed
+        if (!this.giftGiven) {
+            ctx.save();
+            ctx.globalAlpha = 0.3 + Math.sin(this.sparkle) * 0.2;
+            ctx.fillStyle = '#ffd700';
+            ctx.beginPath();
+            ctx.arc(this.x - cameraX + 15, this.y + 25, 35 + Math.sin(this.sparkle * 2) * 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            
+            // Floating ? above head
+            ctx.fillStyle = '#ffd700';
+            ctx.font = 'bold 20px Arial';
+            ctx.fillText('?', this.x - cameraX + 8, this.y - 15 + Math.sin(this.sparkle * 2) * 5);
+        }
+        
+        ctx.save(); 
+        ctx.translate(this.x - cameraX, this.y + Math.sin(this.t) * 3);
+        ctx.fillStyle = '#1a1a2e'; 
+        ctx.beginPath(); 
+        ctx.ellipse(15, 25, 12, 18, 0, 0, Math.PI * 2); 
+        ctx.fill();
+        ctx.fillStyle = '#fff'; 
+        ctx.beginPath(); 
+        ctx.ellipse(15, 28, 8, 14, 0, 0, Math.PI * 2); 
+        ctx.fill();
+        ctx.fillStyle = '#1a1a2e'; 
+        ctx.beginPath(); 
+        ctx.ellipse(15, 8, 10, 9, 0, 0, Math.PI * 2); 
+        ctx.fill();
+        ctx.fillStyle = '#fff'; 
+        ctx.beginPath(); 
+        ctx.arc(11, 6, 3, 0, Math.PI * 2); 
+        ctx.arc(19, 6, 3, 0, Math.PI * 2); 
+        ctx.fill();
+        ctx.fillStyle = '#000'; 
+        ctx.beginPath(); 
+        ctx.arc(12, 6, 1.5, 0, Math.PI * 2); 
+        ctx.arc(20, 6, 1.5, 0, Math.PI * 2); 
+        ctx.fill();
+        ctx.fillStyle = '#ffa500'; 
+        ctx.beginPath(); 
+        ctx.moveTo(15, 10); 
+        ctx.lineTo(12, 15); 
+        ctx.lineTo(18, 15); 
+        ctx.fill();
+        ctx.save(); 
+        ctx.translate(27, 20); 
+        ctx.rotate(Math.sin(this.t * 3) * 0.5 - 0.5);
+        ctx.fillStyle = '#1a1a2e'; 
+        ctx.beginPath(); 
+        ctx.ellipse(0, 0, 5, 12, 0.3, 0, Math.PI * 2); 
+        ctx.fill(); 
+        ctx.restore();
+        // Bow tie color based on gift status
+        ctx.fillStyle = this.giftGiven ? '#50fa7b' : '#ff6b6b';
+        ctx.beginPath(); ctx.moveTo(15, 18); ctx.lineTo(10, 15); ctx.lineTo(10, 21); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(15, 18); ctx.lineTo(20, 15); ctx.lineTo(20, 21); ctx.fill();
+        ctx.restore();
+        
+        ctx.fillStyle = '#50fa7b'; 
+        ctx.font = '10px Arial'; 
+        ctx.fillText(this.data.name, this.x - cameraX, this.y + 52);
+        
+        let near = false; 
+        for (let p of players) if (p.lives > 0 && Math.abs(p.x - this.x) < 60 && Math.abs(p.y - this.y) < 60) near = true;
+        if (near && !dialogue) { 
+            ctx.fillStyle = 'rgba(0,0,0,0.8)'; 
+            ctx.fillRect(this.x - cameraX - 10, this.y - 30, this.giftGiven ? 60 : 90, 22);
+            ctx.fillStyle = this.giftGiven ? '#888' : '#ffd700'; 
+            ctx.font = '10px Arial'; 
+            ctx.fillText(this.giftGiven ? 'E / X' : '🎁 E / X', this.x - cameraX - 5, this.y - 14); 
+        } 
+    }
+    interact(player) { 
+        if (dialogue) return; 
+        this.talked = true;
+        if (!this.giftGiven) {
+            this.giftGiven = true;
+            showD(this.data.name, this.data.lines, this.data.gift);
+        } else {
+            // Already gave gift, just say thanks
+            showD(this.data.name, ["Thanks for visiting again!", "Good luck on your journey, brave raccoon!", "Remember: the P.I.A. believes in you!"], null);
+        }
+        score += 50; 
+        updScore(); 
+        for (let j = 0; j < 12; j++) particles.push(new Particle(this.x + 15, this.y + 20, '#50fa7b')); 
+    } 
+}
+
+class Checkpoint { constructor(x,y) { this.x=x; this.y=y; this.on=false; this.t=0; } update() { this.t+=0.1; } activate() { if(!this.on) { this.on=true; for(let j=0;j<15;j++) particles.push(new Particle(this.x+20,this.y+30,'#50fa7b',4)); if(nPlayers===2) for(let p of players) if(p.lives<=0) { p.lives=1; p.x=this.x+50; p.y=this.y-50; p.inv=180; for(let k=0;k<20;k++) particles.push(new Particle(p.x+20,p.y+20,'#ff69b4',5)); updHUD(); } } } draw() { ctx.fillStyle='#8b4513'; ctx.fillRect(this.x-cameraX+5,this.y,6,60); ctx.fillStyle=this.on?'#50fa7b':'#666'; if(this.on) { ctx.shadowColor='#50fa7b'; ctx.shadowBlur=15; } ctx.beginPath(); ctx.moveTo(this.x-cameraX+11,this.y+5); ctx.lineTo(this.x-cameraX+45+Math.sin(this.t)*4,this.y+15); ctx.lineTo(this.x-cameraX+45+Math.sin(this.t)*4,this.y+35); ctx.lineTo(this.x-cameraX+11,this.y+45); ctx.fill(); ctx.shadowBlur=0; } }
+
+class Item { constructor(x,y,type) { this.x=x; this.y=y; this.type=type; this.got=false; this.t=0; } update() { this.t+=0.1; } draw() { if(this.got) return; let yy=this.y+Math.sin(this.t*2)*4; ctx.save(); ctx.translate(this.x-cameraX,yy);
+if(this.type==='berry') { ctx.fillStyle='#8b5cf6'; ctx.shadowColor='#8b5cf6'; ctx.shadowBlur=5; ctx.beginPath(); ctx.arc(8,8,7,0,Math.PI*2); ctx.fill(); ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.arc(5,5,3,0,Math.PI*2); ctx.fill(); }
+ctx.shadowBlur=0; ctx.restore(); } }
+
+class Platform { constructor(x,y,w,h,mv,rng,spd,vert) { this.x=x; this.y=y; this.w=w; this.h=h; this.mv=mv; this.sx=x; this.sy=y; this.rng=rng||0; this.spd=spd||0; this.vert=vert; this.p=0; } update() { if(this.mv) { this.p+=this.spd; if(this.vert) this.y=this.sy+Math.sin(this.p)*this.rng; else this.x=this.sx+Math.sin(this.p)*this.rng; } } draw() { ctx.fillStyle='#5d4037'; ctx.fillRect(this.x-cameraX,this.y,this.w,this.h); ctx.fillStyle='#8b6914'; ctx.fillRect(this.x-cameraX,this.y,this.w,6); ctx.fillStyle='#4a3728'; ctx.fillRect(this.x-cameraX+5,this.y+8,this.w-10,3); } }
+
+class Enemy { constructor(x,y,w,h) { this.x=x; this.y=y; this.w=w; this.h=h; this.sx=x; this.f=1; this.stun=0; } stunned() { return this.stun>0; } drawStun() { if(this.stunned()) { ctx.fillStyle='rgba(0,191,255,0.3)'; ctx.fillRect(this.x-cameraX-3,this.y-3,this.w+6,this.h+6); ctx.fillStyle='#ffff00'; let t=Date.now()/150; for(let i=0;i<3;i++) { ctx.beginPath(); ctx.arc(this.x+this.w/2-cameraX+Math.cos(t+i*2.1)*18,this.y-8+Math.sin(t+i*2.1)*5,4,0,Math.PI*2); ctx.fill(); } } } }
+
+class Ant extends Enemy { 
+    constructor(platform) { 
+        super(platform.x + 10, platform.y - 15, 25, 15); 
+        this.platform = platform;
+        this.spd = 1.2;
+        this.minX = platform.x + 5;
+        this.maxX = platform.x + platform.w - 30;
+    } 
+    update() { 
+        if(this.stun>0) { this.stun--; return; } 
+        if(this.platform.mv) {
+            this.minX = this.platform.x + 5;
+            this.maxX = this.platform.x + this.platform.w - 30;
+        }
+        this.x += this.spd * this.f; 
+        if(this.x <= this.minX || this.x >= this.maxX) this.f *= -1;
+        this.y = this.platform.y - 15;
+    } 
+    draw() { 
+        this.drawStun(); 
+        ctx.fillStyle=this.stunned()?'#4a9fff':'#2d1810'; 
+        ctx.beginPath(); 
+        ctx.ellipse(this.x-cameraX+5,this.y+8,5,4,0,0,Math.PI*2); 
+        ctx.ellipse(this.x-cameraX+13,this.y+8,6,5,0,0,Math.PI*2); 
+        ctx.ellipse(this.x-cameraX+22,this.y+8,5,4,0,0,Math.PI*2); 
+        ctx.fill(); 
+        ctx.strokeStyle=this.stunned()?'#4a9fff':'#2d1810'; 
+        ctx.lineWidth=1.5; 
+        for(let i=0;i<3;i++) { 
+            ctx.beginPath(); 
+            ctx.moveTo(this.x-cameraX+7+i*6,this.y+10); 
+            ctx.lineTo(this.x-cameraX+5+i*6,this.y+16); 
+            ctx.moveTo(this.x-cameraX+9+i*6,this.y+10); 
+            ctx.lineTo(this.x-cameraX+11+i*6,this.y+16); 
+            ctx.stroke(); 
+        } 
+    } 
+}
+
+class Squirrel extends Enemy { constructor(x,y) { super(x,y,35,40); this.spd=1.5; this.rng=80; this.vy=0; this.gr=true; this.jt=0; this.tt=0; } update() { if(this.stun>0) { this.stun--; return; } this.x+=this.spd*this.f; this.jt++; this.tt++; if(this.tt>200) { this.tt=0; let t=players.find(p=>p.lives>0&&Math.abs(p.x-this.x)<350); if(t) { projectiles.push({x:this.x+this.w/2,y:this.y,vx:(t.x>this.x?1:-1)*3.5,vy:-6,type:'acorn',rot:0}); this.f=t.x>this.x?1:-1; } } if(this.jt>80&&this.gr&&Math.random()<0.02) { this.vy=-13; this.gr=false; this.jt=0; } this.vy+=G*0.8; this.y+=this.vy; for(let p of platforms) if(this.x<p.x+p.w&&this.x+this.w>p.x&&this.y+this.h>p.y&&this.y+this.h-this.vy<=p.y+5) { this.y=p.y-this.h; this.vy=0; this.gr=true; } if(Math.abs(this.x-this.sx)>this.rng) this.f*=-1; if(this.y>800) { this.y=500; this.gr=true; } } draw() { this.drawStun(); ctx.save(); ctx.translate(this.x-cameraX+this.w/2,this.y); ctx.scale(this.f,1); ctx.translate(-this.w/2,0); ctx.fillStyle=this.stunned()?'#4a9fff':'#c9822a'; ctx.beginPath(); ctx.moveTo(0,20); ctx.quadraticCurveTo(-15,10,-10,-5); ctx.quadraticCurveTo(-5,0,5,15); ctx.fill(); ctx.beginPath(); ctx.ellipse(18,25,12,15,0,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(28,12,10,10,0,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(30,10,4,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(31,10,2,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#8B4513'; ctx.beginPath(); ctx.ellipse(35,18,4,5,0.3,0,Math.PI*2); ctx.fill(); ctx.restore(); } }
+
+class SpaceBear extends Enemy { constructor(x,y) { super(x,y,60,70); this.spd=0.5; this.rng=120; this.st=0; this.burst=0; } update() { if(this.stun>0) { this.stun--; return; } this.x+=this.spd*this.f; if(Math.abs(this.x-this.sx)>this.rng) this.f*=-1; this.st++; if(this.st>100) { let t=players.find(p=>p.lives>0&&Math.abs(p.x-this.x)<450); if(t) { projectiles.push({x:this.x+30,y:this.y+20,vx:(t.x>this.x?1:-1)*4.5,vy:-1,type:'star',rot:0}); this.burst++; if(this.burst>=2) { this.st=0; this.burst=0; } else { this.st=90; } } else { this.st=0; } } } draw() { this.drawStun(); ctx.save(); ctx.translate(this.x-cameraX+30,this.y); ctx.scale(this.f,1); ctx.translate(-30,0); ctx.fillStyle=this.stunned()?'#4a9fff':'#4a3f6b'; ctx.beginPath(); ctx.ellipse(30,45,25,25,0,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(30,18,18,16,0,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(15,5,7,7,0,0,Math.PI*2); ctx.ellipse(45,5,7,7,0,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='#88ccff'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(30,18,20,0,Math.PI*2); ctx.stroke(); ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.arc(20,40,4,0,Math.PI*2); ctx.arc(40,50,3,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(24,16,5,0,Math.PI*2); ctx.arc(36,16,5,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(25,16,2.5,0,Math.PI*2); ctx.arc(37,16,2.5,0,Math.PI*2); ctx.fill(); ctx.restore(); } }
+
+class Elephant extends Enemy { constructor(x,y,name) { super(x,y,100,90); this.spd=0.8; this.rng=180; this.ct=0; this.charging=false; this.tamed=false; this.rider=null; this.vx=0; this.vy=0; this.gr=true; this.trunk=0; this.name=name; } update() { if(this.trunk>0) this.trunk-=0.04; if(this.tamed) return; if(this.stun>0) { this.stun--; return; } this.ct++; if(this.ct>200&&!this.charging) { this.charging=true; this.ct=0; let t=players.find(p=>p.lives>0); if(t) this.f=t.x>this.x?1:-1; } if(this.charging) { this.x+=this.spd*6*this.f; if(this.ct>60) { this.charging=false; this.ct=0; } } else { this.x+=this.spd*this.f; if(Math.abs(this.x-this.sx)>this.rng) this.f*=-1; } } draw() { if(!this.tamed) { ctx.save(); ctx.globalAlpha=0.3+Math.sin(Date.now()/200)*0.2; ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.ellipse(this.x-cameraX+50,this.y+45,70,65,0,0,Math.PI*2); ctx.fill(); ctx.restore(); } this.drawStun(); ctx.save(); ctx.translate(this.x-cameraX+50,this.y); ctx.scale(this.f,1); ctx.translate(-50,0); let col=this.tamed?'#ffb6c1':'#7a8b99'; ctx.fillStyle=col; ctx.beginPath(); ctx.ellipse(50,55,40,35,0,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(80,35,25,28,0.2,0,Math.PI*2); ctx.fill(); ctx.fillStyle=this.tamed?'#ffc0cb':'#8a9ba8'; ctx.beginPath(); ctx.ellipse(60,25,20,25,-0.3,0,Math.PI); ctx.fill(); ctx.fillStyle=col; let tc=Math.sin(this.trunk*Math.PI)*30; ctx.beginPath(); ctx.moveTo(95,40); ctx.quadraticCurveTo(115+tc,45-tc,108,75-tc*0.6); ctx.quadraticCurveTo(100,90,88,82); ctx.quadraticCurveTo(83,70,88,55); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(75,28,7,0,Math.PI*2); ctx.fill(); ctx.fillStyle=this.charging?'#ff4444':(this.tamed?'#ff69b4':'#222'); ctx.beginPath(); ctx.arc(76,28,4,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#fffff0'; ctx.beginPath(); ctx.moveTo(90,50); ctx.quadraticCurveTo(102,55,96,68); ctx.quadraticCurveTo(88,62,90,50); ctx.fill(); ctx.fillStyle=this.tamed?'#ff99aa':'#6a7b88'; ctx.fillRect(25,75,18,20); ctx.fillRect(55,75,18,20); if(!this.tamed) { ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.moveTo(65,-8); ctx.lineTo(58,12); ctx.lineTo(70,6); ctx.lineTo(82,12); ctx.lineTo(88,-8); ctx.lineTo(82,4); ctx.lineTo(75,-8); ctx.lineTo(70,4); ctx.lineTo(65,-8); ctx.fill(); } if(this.tamed) { ctx.fillStyle='#ff1493'; ctx.font='24px Arial'; ctx.fillText('❤',38,-12); } ctx.restore(); ctx.fillStyle=this.tamed?'#ff69b4':'#ffd700'; ctx.font='11px Arial'; ctx.fillText(this.name,this.x-cameraX+15,this.y-8); if(this.tamed) { ctx.fillStyle='rgba(0,0,0,0.85)'; ctx.fillRect(this.x-cameraX+10,this.y-30,85,20); ctx.fillStyle='#50fa7b'; ctx.font='11px Arial'; ctx.fillText('↓/S/B DISMOUNT',this.x-cameraX+14,this.y-15); } } }
+
+class Blueberry { constructor(x,y) { this.x=x; this.y=y; this.w=35; this.h=35; } draw() { let yy=this.y+Math.sin(Date.now()/180)*6; ctx.save(); ctx.translate(this.x-cameraX,yy); ctx.shadowColor='#4169e1'; ctx.shadowBlur=30; let g=ctx.createRadialGradient(17,17,5,17,17,30); g.addColorStop(0,'rgba(65,105,225,0.6)'); g.addColorStop(1,'rgba(65,105,225,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(17,17,30,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#4169e1'; ctx.beginPath(); ctx.arc(17,17,14,0,Math.PI*2); ctx.fill(); ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(12,12,5,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#2e4a1f'; ctx.beginPath(); ctx.moveTo(12,5); ctx.lineTo(17,2); ctx.lineTo(22,5); ctx.lineTo(17,7); ctx.fill(); ctx.shadowBlur=0; ctx.restore(); ctx.fillStyle='#ffd700'; ctx.font='bold 13px Arial'; ctx.fillText('✨ GOLDEN BLUEBERRY ✨',this.x-cameraX-35,this.y-18); } }
+
+let blueberry = null;
+
+class Player { constructor(x,y,id) { this.x=x; this.y=y; this.w=40; this.h=45; this.vx=0; this.vy=0; this.gr=false; this.lives=3; this.f=1; this.id=id; this.inv=0; this.ammo=0; this.tamer=false; this.mount=null; this.cd=false; this.col=id===1?'#6b6b6b':'#8b4513'; this.stripe=id===1?'#4a4a4a':'#5c2e0a'; this.name=id===1?'Rascal':'Rusty'; this.boots=false; this.cape=false; this.helmet=false; this.lastD=false; this.lastS=false; this.capeT=0; }
+getInput() { let gp = gpStates[this.id-1] || {}; if(this.id===1) return {l:keys['ArrowLeft']||gp.left,r:keys['ArrowRight']||gp.right,j:keys[' ']||gp.jump,jh:keys[' ']||gp.jump,s:keys['e']||keys['E']||gp.shoot,d:keys['ArrowDown']||gp.down||gp.dismount}; return {l:keys['a']||keys['A']||gp.left,r:keys['d']||keys['D']||gp.right,j:keys['w']||keys['W']||gp.jump,jh:keys['w']||keys['W']||gp.jump,s:keys['q']||keys['Q']||gp.shoot,d:keys['s']||keys['S']||gp.down||gp.dismount}; }
+update() { let i=this.getInput(); if(this.inv>0) this.inv--; this.capeT+=0.15;
+if(i.s&&!this.lastS&&!dialogue) { for(let pg of penguins) if(Math.abs(this.x-pg.x)<60&&Math.abs(this.y-pg.y)<60) { pg.interact(this); this.lastS=i.s; return; } }
+if(i.s&&!this.lastS&&dialogue) advD(); this.lastS=i.s;
+if(this.mount) { let e=this.mount;
+if(i.d&&!this.lastD) { let dir=this.f; this.dismount(); this.vy=-12; this.vx=dir*8; this.lastD=i.d; return; } this.lastD=i.d;
+if(i.l) { e.vx=-4; e.f=-1; } else if(i.r) { e.vx=4; e.f=1; } else e.vx*=0.9;
+if(i.j&&e.gr) { e.vy=-13; e.gr=false; e.trunk=1; }
+e.vy+=G*0.8; e.x+=e.vx; e.y+=e.vy; e.gr=false;
+for(let p of platforms) if(e.x<p.x+p.w&&e.x+e.w>p.x&&e.y+e.h>p.y&&e.y+e.h-e.vy<=p.y+5) { e.y=p.y-e.h; e.vy=0; e.gr=true; }
+if(e.y>570) { e.y=570; e.vy=0; e.gr=true; }
+if(e.x<0) e.x=0; if(e.x>W-e.w) e.x=W-e.w;
+this.x=e.x+e.w/2-this.w/2; this.y=e.y-this.h+10; this.f=e.f;
+if(i.s&&this.ammo>0&&!this.cd&&!dialogue) { projectiles.push({x:this.x+(this.f>0?this.w:-12),y:this.y+15,vx:this.f*12,vy:0,type:'water',life:50}); this.ammo--; this.cd=true; setTimeout(()=>this.cd=false,250); }
+for(let j=enemies.length-1;j>=0;j--) { let en=enemies[j]; if(en===e||en instanceof Elephant) continue; if(e.x<en.x+en.w&&e.x+e.w>en.x&&e.y<en.y+en.h&&e.y+e.h>en.y) { for(let k=0;k<12;k++) particles.push(new Particle(en.x+en.w/2,en.y+en.h/2,'#c9822a',4)); enemies.splice(j,1); score+=75; updScore(); } }
+return; }
+this.lastD=i.d;
+if(i.l) { this.vx=-SPD; this.f=-1; } else if(i.r) { this.vx=SPD; this.f=1; } else this.vx*=0.85;
+let jf=this.boots?JMPB:JMP; if(i.j&&this.gr) { this.vy=jf; this.gr=false; }
+let glide=false; if(this.cape&&this.vy>0&&i.jh&&!this.gr) { this.vy=Math.min(this.vy,2); glide=true; }
+this.vy+=glide?G*0.3:G;
+if(i.s&&this.ammo>0&&!this.cd&&!dialogue) { projectiles.push({x:this.x+(this.f>0?this.w:-12),y:this.y+15,vx:this.f*12,vy:0,type:'water',life:50}); this.ammo--; this.cd=true; setTimeout(()=>this.cd=false,250); }
+this.x+=this.vx; this.y+=this.vy; this.gr=false;
+for(let p of platforms) { if(this.x<p.x+p.w&&this.x+this.w>p.x&&this.y<p.y+p.h&&this.y+this.h>p.y) { if(this.vy>0&&this.y+this.h-this.vy<=p.y+5) { this.y=p.y-this.h; this.vy=0; this.gr=true; } } }
+for(let wp of waterPits) { if(this.x+this.w>wp.x&&this.x<wp.x+wp.w&&this.y+this.h>610) { for(let k=0;k<15;k++) particles.push(new Particle(this.x+this.w/2,610,'#00bfff',5)); this.damage(); return; } }
+for(let it of items) { if(!it.got&&this.x<it.x+30&&this.x+this.w>it.x&&this.y<it.y+30&&this.y+this.h>it.y) { it.got=true; if(it.type==='berry') { score+=100; updScore(); } for(let k=0;k<12;k++) particles.push(new Particle(it.x+15,it.y+15,'#8b5cf6',4)); } }
+for(let cp of checkpoints) if(!cp.on&&this.x>cp.x) cp.activate();
+if(this.x<0) this.x=0; if(this.x>W-this.w) this.x=W-this.w; if(this.y>750) this.damage(); }
+mountE(e) { this.mount=e; e.tamed=true; e.rider=this; for(let k=0;k<20;k++) particles.push(new Particle(e.x+50,e.y,'#ff69b4',5)); }
+dismount() { if(this.mount) { this.mount.tamed=false; this.mount.rider=null; let e=this.mount; this.mount=null; this.x=e.x+e.w/2-this.w/2; this.y=e.y-this.h-20; for(let k=0;k<12;k++) particles.push(new Particle(this.x+this.w/2,this.y+this.h,'#ff69b4',4)); } }
+damage() { if(this.inv>0) return; if(this.helmet) { this.helmet=false; this.inv=60; for(let k=0;k<10;k++) { let p=new Particle(this.x+this.w/2,this.y,'#c0c0c0',4); p.vy=-8-Math.random()*4; particles.push(p); } updHUD(); return; } if(this.mount) this.dismount(); this.lives--; this.boots=false; this.cape=false; updHUD(); if(allDead()) { state='gameover'; document.getElementById('gameover').classList.remove('hidden'); } else { this.inv=150; let cp=getFurthestCP(); this.x=cp.x; this.y=cp.y; this.vx=0; this.vy=0; } }
+stomp(e) { if(this.vy<=0) return false; let pb=this.y+this.h, ppb=pb-this.vy, ez=e.y+e.h*0.4; return this.x<e.x+e.w&&this.x+this.w>e.x&&ppb<=ez&&pb>=e.y; }
+draw() { ctx.save(); ctx.translate(this.x-cameraX+this.w/2,this.y); ctx.scale(this.f,1); ctx.translate(-this.w/2,0); if(this.inv>0&&Math.floor(this.inv/5)%2===0) ctx.globalAlpha=0.5;
+if(this.cape) { let wave1=Math.sin(this.capeT)*5, wave2=Math.sin(this.capeT+1)*8; let flow=Math.abs(this.vx)>1?12:0; ctx.fillStyle='#5c1a8c'; ctx.beginPath(); ctx.moveTo(15,15); ctx.quadraticCurveTo(10-flow+wave1,35,5-flow+wave2,55); ctx.lineTo(25-flow+wave2,55); ctx.quadraticCurveTo(30-flow+wave1,35,25,15); ctx.fill(); ctx.fillStyle='#9932cc'; ctx.beginPath(); ctx.moveTo(17,12); ctx.quadraticCurveTo(12-flow+wave1,32,8-flow+wave2,50); ctx.lineTo(22-flow+wave2,50); ctx.quadraticCurveTo(27-flow+wave1,32,23,12); ctx.fill(); }
+ctx.fillStyle=this.col; ctx.beginPath(); ctx.ellipse(20,30,18,20,0,0,Math.PI*2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(25,10,15,12,0.3,0,Math.PI*2); ctx.fill();
+ctx.fillStyle=this.id===1?'#5a5a5a':'#6b3d1f'; ctx.beginPath(); ctx.ellipse(15,-2,6,5,-0.3,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(32,0,6,5,0.3,0,Math.PI*2); ctx.fill();
+ctx.fillStyle='#1a1a1a'; ctx.beginPath(); ctx.ellipse(25,10,12,6,0.3,0,Math.PI*2); ctx.fill();
+ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(20,8,4,0,Math.PI*2); ctx.arc(30,9,4,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(21,8,2,0,Math.PI*2); ctx.arc(31,9,2,0,Math.PI*2); ctx.fill();
+ctx.fillStyle='#1a1a1a'; ctx.beginPath(); ctx.ellipse(35,12,3,2,0,0,Math.PI*2); ctx.fill();
+ctx.fillStyle=this.col; ctx.beginPath(); ctx.moveTo(5,25); ctx.quadraticCurveTo(-15,20,-10,40); ctx.quadraticCurveTo(-5,45,5,35); ctx.fill(); ctx.fillStyle=this.stripe; ctx.fillRect(-8,28,8,4); ctx.fillRect(-12,36,8,4);
+ctx.fillStyle=this.boots?'#ff4444':this.col; ctx.fillRect(8,42,8,8); ctx.fillRect(24,42,8,8); if(this.boots) { ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.moveTo(8,45); ctx.lineTo(2,42); ctx.lineTo(5,47); ctx.fill(); ctx.beginPath(); ctx.moveTo(32,45); ctx.lineTo(38,42); ctx.lineTo(35,47); ctx.fill(); }
+if(this.ammo>0) { ctx.fillStyle='#00bfff'; ctx.fillRect(35,25,14,8); ctx.fillRect(49,27,5,4); }
+if(this.tamer) { ctx.strokeStyle='#ffd700'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(35,32); ctx.quadraticCurveTo(48,38,55,34); ctx.stroke(); }
+if(this.helmet) { ctx.fillStyle='#c0c0c0'; ctx.beginPath(); ctx.ellipse(25,5,16,10,0,Math.PI,0); ctx.fill(); ctx.fillRect(9,5,32,8); ctx.fillStyle='#ff4444'; ctx.beginPath(); ctx.moveTo(25,-5); ctx.quadraticCurveTo(35,-12,40,-3); ctx.quadraticCurveTo(35,-2,25,-5); ctx.fill(); ctx.strokeStyle='#ffd700'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(9,13); ctx.lineTo(41,13); ctx.stroke(); }
+ctx.restore();
+ctx.fillStyle=this.id===1?'#aaa':'#c9822a'; ctx.font='10px Arial'; ctx.fillText(this.name,this.x-cameraX+5,this.y-10);
+if(this.boots&&this.vy<-5) { ctx.strokeStyle='rgba(255,68,68,0.6)'; ctx.lineWidth=2; for(let j=0;j<3;j++) { ctx.beginPath(); ctx.moveTo(this.x-cameraX+10+j*10,this.y+this.h+5); ctx.lineTo(this.x-cameraX+10+j*10,this.y+this.h+18+j*4); ctx.stroke(); } } } }
+
+function allDead() { for(let p of players) if(p.lives>0) return false; return true; }
+function getFurthestCP() { let fx=50, fy=520; for(let cp of checkpoints) if(cp.on&&cp.x>fx-100) { fx=cp.x+50; fy=cp.y-50; } return {x:fx,y:fy}; }
+function updHUD() { let p=players[0]; let ic=''; if(p.boots) ic+='👟'; if(p.cape) ic+='🦸'; if(p.helmet) ic+='⛑️'; if(p.tamer) ic+='🎪'; document.getElementById('hud').innerHTML=p.name+' '+'❤️'.repeat(Math.max(0,p.lives))+'🖤'.repeat(3-Math.max(0,p.lives))+'<br>💧'+p.ammo+' '+ic; if(nPlayers===2&&players[1]) { let p2=players[1]; let ic2=''; if(p2.boots) ic2+='👟'; if(p2.cape) ic2+='🦸'; if(p2.helmet) ic2+='⛑️'; if(p2.tamer) ic2+='🎪'; document.getElementById('hud2').innerHTML=p2.name+' '+'❤️'.repeat(Math.max(0,p2.lives))+'🖤'.repeat(3-Math.max(0,p2.lives))+'<br>💧'+p2.ammo+' '+ic2; } }
+function updScore() { document.getElementById('score').textContent='🫐 '+score; }
+
+function init() { 
+players=[new Player(50,520,1)]; 
+if(nPlayers===2) { players.push(new Player(100,520,2)); document.getElementById('hud2').classList.remove('hidden'); } 
+else document.getElementById('hud2').classList.add('hidden');
+
+platforms=[]; enemies=[]; penguins=[]; projectiles=[]; checkpoints=[]; particles=[]; items=[]; waterPits=[]; cameraX=0; score=0; updScore(); dialogue=null; dqueue=[]; pendingGift=null; document.getElementById('dialogue').classList.add('hidden');
+
+// === THE TWILIGHT MARSH ===
+
+// Ground platforms (y=570)
+let groundPlats = [];
+groundPlats.push(new Platform(0,570,300,40));
+groundPlats.push(new Platform(500,570,350,40));
+groundPlats.push(new Platform(1100,570,300,40));
+groundPlats.push(new Platform(1650,570,400,40));
+groundPlats.push(new Platform(2300,570,350,40));
+groundPlats.push(new Platform(2900,570,300,40));
+groundPlats.push(new Platform(3450,570,400,40));
+groundPlats.push(new Platform(4100,570,350,40));
+groundPlats.push(new Platform(4650,570,350,40));
+
+for(let p of groundPlats) platforms.push(p);
+
+// Water pits
+waterPits.push(new WaterPit(300,200));
+waterPits.push(new WaterPit(850,250));
+waterPits.push(new WaterPit(1400,250));
+waterPits.push(new WaterPit(2050,250));
+waterPits.push(new WaterPit(2650,250));
+waterPits.push(new WaterPit(3200,250));
+waterPits.push(new WaterPit(3850,250));
+waterPits.push(new WaterPit(4450,200));
+
+// Mid-level platforms
+let midPlats = [];
+midPlats.push(new Platform(150,480,180,20));
+midPlats.push(new Platform(600,460,200,20));
+midPlats.push(new Platform(1150,440,180,20));
+midPlats.push(new Platform(1700,460,220,20));
+midPlats.push(new Platform(2350,440,200,20));
+midPlats.push(new Platform(2950,460,180,20,true,80,0.02));
+midPlats.push(new Platform(3500,440,200,20));
+midPlats.push(new Platform(4150,460,180,20));
+
+for(let p of midPlats) platforms.push(p);
+
+// Upper platforms
+let upperPlats = [];
+upperPlats.push(new Platform(300,380,160,20,true,60,0.025));
+upperPlats.push(new Platform(750,350,180,20));
+upperPlats.push(new Platform(1250,330,160,20));
+upperPlats.push(new Platform(1850,360,200,20,true,70,0.02));
+upperPlats.push(new Platform(2500,340,180,20));
+upperPlats.push(new Platform(3100,320,160,20));
+upperPlats.push(new Platform(3650,350,200,20,true,60,0.025));
+upperPlats.push(new Platform(4250,330,180,20));
+
+for(let p of upperPlats) platforms.push(p);
+
+// Top platforms
+let topPlats = [];
+topPlats.push(new Platform(500,280,140,20));
+topPlats.push(new Platform(1000,260,160,20,true,50,0.03,true));
+topPlats.push(new Platform(1500,250,140,20));
+topPlats.push(new Platform(2100,270,180,20));
+topPlats.push(new Platform(2700,240,160,20,true,60,0.025,true));
+topPlats.push(new Platform(3300,260,140,20));
+topPlats.push(new Platform(3900,240,180,20));
+topPlats.push(new Platform(4500,200,250,25)); // Final platform
+
+for(let p of topPlats) platforms.push(p);
+
+// Checkpoints
+checkpoints.push(new Checkpoint(200,510));
+checkpoints.push(new Checkpoint(700,510));
+checkpoints.push(new Checkpoint(1250,510));
+checkpoints.push(new Checkpoint(1850,510));
+checkpoints.push(new Checkpoint(2500,510));
+checkpoints.push(new Checkpoint(3100,510));
+checkpoints.push(new Checkpoint(3650,510));
+checkpoints.push(new Checkpoint(4300,510));
+
+// PENGUINS - now give mystery gifts! Some on platforms!
+// Gerald (water blaster) - on ground near start
+penguins.push(new Penguin(100, 530, 0));
+// Penny (boots) - on mid platform
+penguins.push(new Penguin(midPlats[1].x + 80, midPlats[1].y - 40, 1));
+// Pete (tamer) - on upper platform  
+penguins.push(new Penguin(upperPlats[2].x + 60, upperPlats[2].y - 40, 2));
+// Gwen (cape) - on ground mid-level
+penguins.push(new Penguin(2000, 530, 3));
+// Gerald Jr. (helmet) - on top platform
+penguins.push(new Penguin(topPlats[3].x + 70, topPlats[3].y - 40, 4));
+// Professor Waddle (armor) - on upper platform near end
+penguins.push(new Penguin(upperPlats[6].x + 80, upperPlats[6].y - 40, 5));
+
+// Berries only (no power-up items - penguins give those now!)
+for(let j=0;j<25;j++) items.push(new Item(180+j*180,380+Math.sin(j*0.8)*100,'berry'));
+
+// === ENEMIES ===
+// Ants on platforms
+enemies.push(new Ant(groundPlats[1]));
+enemies.push(new Ant(groundPlats[3]));
+enemies.push(new Ant(groundPlats[4]));
+enemies.push(new Ant(groundPlats[6]));
+enemies.push(new Ant(groundPlats[7]));
+enemies.push(new Ant(midPlats[0]));
+enemies.push(new Ant(midPlats[3]));
+enemies.push(new Ant(midPlats[5]));
+enemies.push(new Ant(upperPlats[1]));
+enemies.push(new Ant(upperPlats[4]));
+enemies.push(new Ant(topPlats[1]));
+enemies.push(new Ant(topPlats[4]));
+
+// Squirrels
+enemies.push(new Squirrel(650,420));
+enemies.push(new Squirrel(1750,420));
+enemies.push(new Squirrel(3550,400));
+
+// Space bears
+enemies.push(new SpaceBear(800,280));
+enemies.push(new SpaceBear(1900,300));
+enemies.push(new SpaceBear(2750,270));
+enemies.push(new SpaceBear(3950,170));
+
+// Elephant Kings
+enemies.push(new Elephant(3600,480,'King Stompy'));
+enemies.push(new Elephant(4350,480,'King Trunk'));
+
+blueberry=new Blueberry(4600,155);
+updHUD();
+}
+
+function drawBg() { 
+let g=ctx.createLinearGradient(0,0,0,700); 
+g.addColorStop(0,'#0d1b2a'); 
+g.addColorStop(0.4,'#1b263b'); 
+g.addColorStop(0.7,'#2d3a4f'); 
+g.addColorStop(1,'#1a472a'); 
+ctx.fillStyle=g; 
+ctx.fillRect(0,0,1000,700);
+ctx.fillStyle='#fff'; 
+for(let j=0;j<70;j++) { 
+    let x=((j*53+17)%W-cameraX*0.2+W)%W; 
+    ctx.globalAlpha=0.5+Math.sin(Date.now()/500+j)*0.3; 
+    ctx.beginPath(); 
+    ctx.arc(x*1000/W,(j*37+13)%400,(j%3)+0.5,0,Math.PI*2); 
+    ctx.fill(); 
+} 
+ctx.globalAlpha=1;
+ctx.fillStyle='#fffacd'; 
+ctx.shadowColor='#fffacd'; 
+ctx.shadowBlur=30; 
+ctx.beginPath(); 
+ctx.arc(850-cameraX*0.1,80,50,0,Math.PI*2); 
+ctx.fill(); 
+ctx.shadowBlur=0;
+ctx.fillStyle='#0a2815'; 
+for(let j=0;j<25;j++) { 
+    let x=j*250-(cameraX*0.3)%6250; 
+    ctx.beginPath(); 
+    ctx.moveTo(x,610); 
+    ctx.lineTo(x+30,470); 
+    ctx.lineTo(x+60,610); 
+    ctx.fill(); 
+}
+ctx.fillStyle='rgba(100,150,120,0.15)'; 
+for(let j=0;j<20;j++) { 
+    let x=j*280-(cameraX*0.5)%5600+Math.sin(Date.now()/2000+j)*30; 
+    ctx.beginPath(); 
+    ctx.ellipse(x,600,120,25,0,0,Math.PI*2); 
+    ctx.fill(); 
+} 
+}
+
+function update() { if(state!=='playing'||dialogue) return; pollGamepads();
+for(let p of players) if(p.lives>0) p.update();
+let alive=players.filter(p=>p.lives>0); let tx=alive.length>0?alive[0].x-400:cameraX; if(alive.length===2) tx=(alive[0].x+alive[1].x)/2-400; cameraX+=(tx-cameraX)*0.08; cameraX=Math.max(0,Math.min(cameraX,W-1000));
+for(let p of platforms) p.update(); for(let cp of checkpoints) cp.update(); for(let it of items) it.update(); for(let pg of penguins) pg.update(); for(let wp of waterPits) wp.update();
+for(let j=enemies.length-1;j>=0;j--) { let e=enemies[j]; e.update(); if(e instanceof Elephant&&e.tamed) continue; for(let p of players) { if(p.lives<=0||p.mount) continue; if(p.x<e.x+e.w&&p.x+p.w>e.x&&p.y<e.y+e.h&&p.y+p.h>e.y&&!e.stunned()) { if(e instanceof Elephant&&p.tamer&&p.stomp(e)) { p.mountE(e); p.tamer=false; score+=200; updScore(); updHUD(); showD(e.name,["*HAPPY TRUMPET SOUND!*","You've tamed me! I'm your friend now!","Press ↓ / S / B to dismount!","Let's STOMP some enemies together!"], null); break; } else if(!(e instanceof Elephant)&&p.stomp(e)) { p.vy=-12; for(let k=0;k<12;k++) particles.push(new Particle(e.x+e.w/2,e.y+e.h/2,'#c9822a',4)); enemies.splice(j,1); score+=50; updScore(); break; } else if(p.inv<=0) p.damage(); } } }
+for(let j=projectiles.length-1;j>=0;j--) { let pr=projectiles[j]; pr.x+=pr.vx; if(pr.type==='star'||pr.type==='acorn') { pr.vy+=0.12; pr.y+=pr.vy; pr.rot+=0.2; } if(pr.type==='water') { pr.life--; if(pr.life<=0) { projectiles.splice(j,1); continue; } for(let e of enemies) { if(e instanceof Elephant) continue; if(pr.x<e.x+e.w&&pr.x+12>e.x&&pr.y<e.y+e.h&&pr.y+12>e.y) { e.stun=250; for(let k=0;k<8;k++) particles.push(new Particle(pr.x,pr.y,'#00bfff',4)); projectiles.splice(j,1); break; } } } else { for(let p of players) if(p.lives>0&&p.inv<=0&&!p.mount&&p.x<pr.x+18&&p.x+p.w>pr.x&&p.y<pr.y+18&&p.y+p.h>pr.y) { p.damage(); projectiles.splice(j,1); break; } } if(pr&&(pr.y>800||pr.x<cameraX-100||pr.x>cameraX+1100)) projectiles.splice(j,1); }
+for(let j=particles.length-1;j>=0;j--) { particles[j].update(); if(particles[j].life<=0) particles.splice(j,1); }
+if(blueberry) for(let p of players) if(p.lives>0&&p.x<blueberry.x+35&&p.x+p.w>blueberry.x&&p.y<blueberry.y+35&&p.y+p.h>blueberry.y) { state='win'; document.getElementById('finalScore').textContent='Score: '+score; document.getElementById('win').classList.remove('hidden'); }
+updHUD(); }
+
+function draw() { ctx.clearRect(0,0,1000,700); drawBg();
+for(let wp of waterPits) wp.draw();
+for(let cp of checkpoints) cp.draw(); for(let p of platforms) p.draw(); for(let it of items) it.draw(); for(let pg of penguins) pg.draw(); if(blueberry) blueberry.draw(); for(let e of enemies) e.draw();
+for(let pr of projectiles) { ctx.save(); ctx.translate(pr.x-cameraX+8,pr.y+8); if(pr.rot) ctx.rotate(pr.rot); if(pr.type==='star') { ctx.fillStyle='#ffd700'; ctx.shadowColor='#ffd700'; ctx.shadowBlur=10; ctx.beginPath(); for(let k=0;k<5;k++) { ctx.lineTo(Math.cos((k*4-1)*Math.PI/5)*10,Math.sin((k*4-1)*Math.PI/5)*10); ctx.lineTo(Math.cos(k*4*Math.PI/5)*4,Math.sin(k*4*Math.PI/5)*4); } ctx.fill(); } else if(pr.type==='acorn') { ctx.fillStyle='#8B4513'; ctx.beginPath(); ctx.ellipse(0,2,6,7,0,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#654321'; ctx.beginPath(); ctx.ellipse(0,-5,7,4,0,0,Math.PI); ctx.fill(); } else { ctx.fillStyle='#00bfff'; ctx.shadowColor='#00bfff'; ctx.shadowBlur=8; ctx.beginPath(); ctx.ellipse(0,0,7,9,0,0,Math.PI*2); ctx.fill(); ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(-2,-2,3,4,0,0,Math.PI*2); ctx.fill(); } ctx.shadowBlur=0; ctx.restore(); }
+for(let pt of particles) pt.draw(); if(state==='playing') for(let p of players) if(p.lives>0) p.draw(); }
+
+function loop() { update(); draw(); requestAnimationFrame(loop); }
+
+function menu(c) { if(dialogue&&c) { advD(); return; } if(state==='title'&&c) { state='select'; document.getElementById('title').classList.add('hidden'); document.getElementById('select').classList.remove('hidden'); } else if(state==='select'&&c) { nPlayers=sel; state='playing'; document.getElementById('select').classList.add('hidden'); init(); } else if(state==='gameover'&&c) { state='select'; document.getElementById('gameover').classList.add('hidden'); document.getElementById('select').classList.remove('hidden'); } else if(state==='win'&&c) { state='select'; document.getElementById('win').classList.add('hidden'); document.getElementById('select').classList.remove('hidden'); } }
+
+document.addEventListener('keydown',e=>{ keys[e.key]=true; 
+if((e.key==='r'||e.key==='R')&&state==='playing') { init(); } 
+if((e.key==='m'||e.key==='M')&&state==='playing') { state='select'; document.getElementById('select').classList.remove('hidden'); }
+if(e.key===' ') e.preventDefault(); menu(e.key===' '||e.key==='Enter'||e.key==='e'||e.key==='E'||e.key==='q'||e.key==='Q'); if(state==='select'&&(e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='w'||e.key==='W'||e.key==='s'||e.key==='S')) { sel=sel===1?2:1; document.getElementById('b1').classList.toggle('selected',sel===1); document.getElementById('b2').classList.toggle('selected',sel===2); } });
+document.addEventListener('keyup',e=>{ keys[e.key]=false; });
+document.getElementById('b1').onclick=()=>{ sel=1; document.getElementById('b1').classList.add('selected'); document.getElementById('b2').classList.remove('selected'); };
+document.getElementById('b2').onclick=()=>{ sel=2; document.getElementById('b2').classList.add('selected'); document.getElementById('b1').classList.remove('selected'); };
+
+setInterval(()=>{ try { pollGamepads(); let gp=gpStates[0]; if(gp.jumpPressed) menu(true); if(state==='select'&&(gp.up||gp.down)&&!gp.lastNav) { sel=sel===1?2:1; document.getElementById('b1').classList.toggle('selected',sel===1); document.getElementById('b2').classList.toggle('selected',sel===2); } gp.lastNav=gp.up||gp.down; } catch(e){} },100);
+
+window.addEventListener("gamepadconnected",e=>console.log("🎮 Gamepad connected:",e.gamepad.id));
+window.addEventListener("gamepaddisconnected",e=>console.log("🎮 Gamepad disconnected"));
+
+loop();
+</script>
+</body>
+</html>
