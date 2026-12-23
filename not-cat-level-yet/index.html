@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not Cat Level Yet: World Models and the Limits of AI</title><meta name="description" content="61 talks on world models and the current limits of AI, centered on Yann LeCun, with a top 3 and a critique."><style>*{box-sizing:border-box}body{margin:0;font:18px/1.6 Georgia,serif;color:#222;background:#fdfcfa}main{max-width:44rem;margin:0 auto;padding:2.5rem 1.25rem 6rem;overflow-wrap:anywhere}h1,h2,h3{line-height:1.25;scroll-margin-top:1rem}h1{font-size:2.2rem}h2.sec{font-size:1.7rem;margin-top:4rem;border-top:1px solid #d8d3ca;padding-top:1.5rem}h3{font-size:1.3rem;margin-top:3rem}a{color:#1f5a94}img{max-width:100%;height:auto;display:block;margin:1.5rem 0 .5rem}figure{margin:0}.toc,.toc ul{list-style:none;padding-left:0}.toc ul{padding-left:1rem;margin-bottom:1rem}.toc li{margin:.3rem 0}.toc .s{font-weight:bold}pre{white-space:pre-wrap}table{display:block;overflow-x:auto}.top{position:fixed;right:1rem;bottom:1rem;background:#222;color:#fff;padding:.55rem .9rem;border-radius:2rem;font:15px/1 sans-serif;text-decoration:none}.top:focus-visible{outline:3px solid #1f5a94;outline-offset:2px}@media(prefers-color-scheme:dark){body{color:#e6e3dd;background:#181715}a{color:#8dbdf0}h2.sec{border-color:#444}.top{background:#e6e3dd;color:#181715}}h2{font-size:1.7rem;margin-top:3.5rem;border-top:1px solid #d8d3ca;padding-top:1.5rem}h3{margin-top:2.2rem}li{margin:.5rem 0}#list ol>li{margin:1.1rem 0}.tw{overflow-x:auto}table{display:table;border-collapse:collapse;font-size:.88rem;line-height:1.45;min-width:34rem}th,td{text-align:left;vertical-align:top;padding:.55rem .6rem;border-bottom:1px solid #d8d3ca}td,th{overflow-wrap:normal}label{display:block;font-weight:bold}#q{width:100%;font:inherit;padding:.5rem .7rem;border:1px solid #888;border-radius:.4rem;background:transparent;color:inherit}[hidden]{display:none!important}@media(prefers-color-scheme:dark){h2,th,td{border-color:#444}}</style></head><body><main id="top"><h1 id="not-cat-level-yet-world-models-yann-lecun-and-the-limits-of-ai">Not Cat Level Yet: World Models, Yann LeCun, and the Limits of AI</h1>
+<p>A collection of 61 talks on what today's AI can't do, why, and what might come next. Last updated December 23, 2026.</p>
+<ul class="toc"><li><a href="#why-i-made-this">Why I made this</a></li><li><a href="#my-top-3">My top 3</a></li><li><a href="#the-cat-test">The cat test</a></li><li><a href="#current-limits-of-ai">Current limits of AI</a></li><li><a href="#lecuns-path-forward">LeCun's path forward</a></li><li><a href="#the-critique-one-paper-one-video">The critique: one paper, one video</a></li><li><a href="#the-talks">The talks</a></li><li><a href="#papers-and-sources">Papers and sources</a></li><li><a href="#side-note">Side note</a></li></ul><h2 id="why-i-made-this">Why I made this</h2>
+<p>I really enjoy listening to Yann LeCun. He is an articulate speaker, his presentations are a pleasure to watch, and he makes hard ideas clear without dumbing them down. This page gathers his talks on world models, along with other people working on the same question.</p>
+<h2 id="my-top-3">My top 3</h2>
+<p>If you only watch three, watch these, in this order.</p>
+<p><strong>1. Human-Level AI</strong><br />
+Hudson Forum keynote, October 2024<br />
+<a href="https://www.youtube.com/watch?v=4DsCtgtQlZU">https://www.youtube.com/watch?v=4DsCtgtQlZU</a></p>
+<p>Start here. It has the house cat, the dishwasher, the four missing capabilities, and his proposed fix, all in one talk for a general audience.</p>
+<p><strong>2. Mathematical Obstacles on the Way to Human-Level AI</strong><br />
+AMS Gibbs Lecture, Joint Mathematics Meetings, 2025 (56 min)<br />
+<a href="https://www.youtube.com/watch?v=ETZfkkv6V7Y">https://www.youtube.com/watch?v=ETZfkkv6V7Y</a></p>
+<p>The same case made to mathematicians. It is the hardest of the three, and the one to argue with if you want to argue with him seriously.</p>
+<p><strong>3. How Should AI Learn to Understand the World? JEPA vs. GLP</strong><br />
+With Eric Xing, UM6P, 2026 (2 h 32 min)<br />
+<a href="https://www.youtube.com/watch?v=8LKgvrNYZz0">https://www.youtube.com/watch?v=8LKgvrNYZz0</a></p>
+<p>LeCun debates Xing, lead author of "Critiques of World Models." An idea is best judged next to its strongest critic. I break down the paper and this video below.</p>
+<h2 id="the-cat-test">The cat test</h2>
+<p>LeCun argues that a house cat has a more sophisticated model of the world than any AI system ever built. A 10-year-old can clear a table and load a dishwasher in one shot. A 17-year-old learns to drive in about 20 hours. Machines still can't match that.</p>
+<p>This is Moravec's paradox: what feels trivial to animals is brutally hard for machines, while chess and fluent language turn out to be easier. LeCun concludes that rat-level and cat-level AI must come before human-level AI.</p>
+<h2 id="current-limits-of-ai">Current limits of AI</h2>
+<h3 id="lecuns-four">LeCun's four</h3>
+<ol>
+<li><strong>A world model.</strong> An LLM trains on roughly 6 × 10^13 bytes of text. A four-year-old has taken in about 10^14 bytes through vision alone. Most knowledge of reality was never written down.</li>
+<li><strong>Persistent memory.</strong> LLMs keep no continuous state that tracks the world beyond what is in front of them.</li>
+<li><strong>Reasoning.</strong> They spend a fixed amount of compute per token, and errors can compound as they generate.</li>
+<li><strong>Planning.</strong> They don't simulate outcomes in a world model before acting. LeCun calls hierarchical planning, from "go to Paris" down to muscle movements, completely unsolved.</li>
+</ol>
+<h3 id="where-each-limit-stands-in-december-2026">Where each limit stands in December 2026</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Status</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Physical world</td>
+<td>Strongest</td>
+<td>LeCun's evidence is what is missing: no domestic robots, no Level 5 self-driving cars.</td>
+</tr>
+<tr>
+<td>Persistent memory</td>
+<td>Open</td>
+<td>Tools can store and retrieve notes. That is not the same as a model whose own state keeps learning.</td>
+</tr>
+<tr>
+<td>Reasoning</td>
+<td>Contested</td>
+<td>Compute is fixed per token, not per answer. Reasoning models spend more tokens on harder problems and can catch some of their own mistakes.</td>
+</tr>
+<tr>
+<td>Planning</td>
+<td>Contested in software, open in the physical world</td>
+<td>See the benchmark below.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-result-that-complicates-the-story">The result that complicates the story</h3>
+<p>ARC-AGI-3 tests whether an AI can explore an unfamiliar interactive game and work out its rules and goal. It launched on March 25, 2026. The best frontier model scored 0.51%, against 100% for humans. By November 22, 2026, the best listed score on the standard setup was 81.2%.</p>
+<p>An honest case for the limits of AI has to face that. "LLMs can't handle novelty" is much harder to defend than it was in March. What the benchmark does not test is a body, a physical world, or anything at stake for the player. That is where the cat still wins.</p>
+<h2 id="lecuns-path-forward">LeCun's path forward</h2>
+<p>LeCun holds that scaling won't fix an architectural problem. He proposes objective-driven AI: systems that use a learned world model to simulate actions, then optimize them against goals and guardrails. JEPA is the core. It predicts in an abstract representation space instead of trying to predict every pixel.</p>
+<p>He is not saying machines can never get there. He is saying this architecture won't.</p>
+<h2 id="the-critique-one-paper-one-video">The critique: one paper, one video</h2>
+<p>The best critique of LeCun's world models comes from Eric Xing and his colleagues. It exists as a paper and as a live debate with LeCun himself.</p>
+<ul>
+<li><strong>The paper:</strong> Xing, Deng, Hou, and Hu, "Critiques of World Models" (July 2025; the June 2026 revision is titled "Critique of World Model")<br />
+<a href="https://arxiv.org/abs/2507.05169">https://arxiv.org/abs/2507.05169</a></li>
+<li><strong>The video:</strong> "How Should AI Learn to Understand the World? JEPA vs. GLP," LeCun and Xing, Spring School AI For Impact, UM6P, Benguerir, Morocco, March 25, 2026<br />
+<a href="https://www.youtube.com/watch?v=8LKgvrNYZz0">https://www.youtube.com/watch?v=8LKgvrNYZz0</a></li>
+</ul>
+<h3 id="the-papers-five-arguments">The paper's five arguments</h3>
+<p>This table follows the July 2025 version by all four authors. The 2026 revision may word some points differently.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>The JEPA position</th>
+<th>Xing's answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data</td>
+<td>Video beats text because it carries far more bytes.</td>
+<td>Video is highly redundant. Text is compressed human experience, and it covers ideas you can't film. Use both.</td>
+</tr>
+<tr>
+<td>Representation</td>
+<td>Keep the world state continuous.</td>
+<td>Continuous states are noisy and brittle for reasoning. Mix in discrete concepts.</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>Drop autoregressive, generative models.</td>
+<td>JEPA feeds its own predictions back in, so it is still autoregressive in practice. It also doesn't model uncertainty.</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>Compare predictions in latent space. Don't reconstruct.</td>
+<td>Latent loss can be satisfied by mapping everything to one constant, so JEPA needs extra regularizers. Reconstruction ties the model to real observations.</td>
+</tr>
+<tr>
+<td>Usage</td>
+<td>Plan at decision time with model-predictive control.</td>
+<td>That is costly at every step and usually looks only 10 to 20 steps ahead. Use the world model to train agents with reinforcement learning.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Xing's alternative is Generative Latent Prediction (GLP): layered prediction from raw perception up to an LLM, with a decoder that keeps checking against the observed world.</p>
+<h3 id="what-the-video-adds">What the video adds</h3>
+<p>The debate comes down to one question: does reconstruction preserve information you will need later, or waste capacity on detail nobody can predict?</p>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=8LKgvrNYZz0&amp;t=4740s"><strong>1:19:00</strong></a> LeCun: predict representations, not pixels</li>
+<li><a href="https://www.youtube.com/watch?v=8LKgvrNYZz0&amp;t=5100s"><strong>1:25:00</strong></a> Xing: the case for keeping useful information</li>
+<li><a href="https://www.youtube.com/watch?v=8LKgvrNYZz0&amp;t=6300s"><strong>1:45:00</strong></a> LeCun: entropy and irrelevant detail</li>
+<li><a href="https://www.youtube.com/watch?v=8LKgvrNYZz0&amp;t=6780s"><strong>1:53:00</strong></a> Xing: does dropping reconstruction lose what future tasks need?</li>
+</ul>
+<h3 id="who-wins-which-point">Who wins which point</h3>
+<p><strong>Xing is right about the data.</strong> Raw bytes are a poor measure of knowledge, and the famous four-year-old comparison leans on them.</p>
+<p><strong>Xing is right that collapse is a real weakness.</strong> LeCun's side has an answer, though. LeJEPA (2025) aims to replace the heuristics with a provable method: <a href="https://arxiv.org/abs/2511.08544">https://arxiv.org/abs/2511.08544</a></p>
+<p><strong>LeCun is right about irrelevant detail.</strong> A cat doesn't predict every leaf before it jumps. Xing's paper concedes part of this: the authors don't insist on working in pixel space, only on learning from observations.</p>
+<h3 id="where-i-land">Where I land</h3>
+<p>Xing's critique of JEPA lands. I still think both of them are wrong, but elegantly so. They disagree about the loss function and agree on the deeper assumption: that a world model is something you compute.</p>
+<ul>
+<li><strong>A cost module is not a body.</strong> A number to minimize is not hunger, fear, or pain. A cat that misjudges a jump gets hurt. A model gets a higher loss.</li>
+<li><strong>Recorded data has an order, not an arrow of time.</strong> A living brain changes irreversibly along with the world it learns from. Weights can be saved and rolled back.</li>
+<li><strong>JEPA is a new fuel for the same engine.</strong> It swaps the training signal. GLP swaps it back. Neither changes the engine.</li>
+</ul>
+<p>I say this as an admirer of both. If reconstruction and abstraction are both still computation, which one gets us to the cat?</p>
+<section id="list"><h2 id="the-talks">The talks</h2>
+<p>My top 3 are listed above. Here are the rest.</p>
+<p><label for="q">Filter talks</label><input id="q" type="search" placeholder="Try 2026, French, Harvard, Chollet"><span id="n" role="status"></span></p><h3 id="good-introductions">Good introductions</h3>
+<ol>
+<li><strong>World Models: Enabling the Next AI Revolution</strong><br />
+   ETH Zürich, 2026 (59 min). A recent, compact statement of the full program.<br />
+<a href="https://www.youtube.com/watch?v=72Xj8k5WQX4">https://www.youtube.com/watch?v=72Xj8k5WQX4</a></li>
+<li><strong>Yann LeCun's $1B Bet Against LLMs, Part 1: Learning without labels</strong><br />
+   Welch Labs, 2026 (37 min). Visual introduction to JEPA.<br />
+<a href="https://www.youtube.com/watch?v=kYkIdXwW2AE">https://www.youtube.com/watch?v=kYkIdXwW2AE</a></li>
+<li><strong>Yann LeCun's $1B Bet Against LLMs, Part 2: Planning with world models</strong><br />
+   Welch Labs, 2026 (41 min).<br />
+<a href="https://www.youtube.com/watch?v=v_jDvpEGTIg">https://www.youtube.com/watch?v=v_jDvpEGTIg</a></li>
+</ol>
+<h3 id="yann-lecun-lectures-and-keynotes-2026">Yann LeCun: lectures and keynotes, 2026</h3>
+<ol>
+<li><strong>Keynote #3: World Models: Enabling the Next AI Revolution</strong><br />
+   Uploaded Dec 2026<br />
+<a href="https://www.youtube.com/watch?v=Dqw5PFu24H4">https://www.youtube.com/watch?v=Dqw5PFu24H4</a></li>
+<li><strong>AI at 70 Award Presentation and Keynote</strong><br />
+   Oct 2026<br />
+<a href="https://www.youtube.com/watch?v=7Yr62DCtIVs">https://www.youtube.com/watch?v=7Yr62DCtIVs</a></li>
+<li><strong>World Models and the Next AI Revolution</strong><br />
+   NTU Singapore, Distinguished Public Lecture (2 h 12 min)<br />
+<a href="https://www.youtube.com/watch?v=LYZCbAyssgw">https://www.youtube.com/watch?v=LYZCbAyssgw</a></li>
+<li><strong>World Models: Enabling the AI Revolution</strong><br />
+   Brown University, Lemley Lecture, April 1<br />
+<a href="https://livestream.brown.edu/lemley">https://livestream.brown.edu/lemley</a></li>
+<li><strong>Keynote, World Modeling Workshop</strong><br />
+   Mila, Feb 4. Why world models need JEPA and are not video generators. Link starts at his talk.<br />
+<a href="https://www.youtube.com/live/7Gyuar7nMz0?t=20566">https://www.youtube.com/live/7Gyuar7nMz0?t=20566</a></li>
+<li><strong>World Models and the Choice of State Variables</strong><br />
+   WM@Booth, Chicago Booth, Day 1 keynote (inside a 9.5 hour stream)<br />
+<a href="https://www.youtube.com/watch?v=M8iBx7rTsdY">https://www.youtube.com/watch?v=M8iBx7rTsdY</a></li>
+<li><strong>Special Lecture on AI and World Models</strong><br />
+   Al-Khwarizmi Applied Mathematics Webinar (1 h 45 min)<br />
+<a href="https://www.youtube.com/watch?v=vJKC31YpA8c">https://www.youtube.com/watch?v=vJKC31YpA8c</a></li>
+<li><strong>Hack the World(s) Keynote: World Models and JEPA</strong><br />
+   In French (1 h 47 min)<br />
+<a href="https://www.youtube.com/watch?v=YAFjys3pn50">https://www.youtube.com/watch?v=YAFjys3pn50</a></li>
+<li><strong>Where Is Artificial Intelligence Heading?</strong><br />
+   Sciences Po, in French (1 h 28 min)<br />
+<a href="https://www.youtube.com/watch?v=Y4s8NadbZfU">https://www.youtube.com/watch?v=Y4s8NadbZfU</a></li>
+<li><strong>Perspectives on AI</strong><br />
+   Université Gustave Eiffel, in French (2 h 6 min)<br />
+<a href="https://www.youtube.com/watch?v=nqDHPpKha_A">https://www.youtube.com/watch?v=nqDHPpKha_A</a></li>
+</ol>
+<h3 id="yann-lecun-lectures-and-keynotes-2025">Yann LeCun: lectures and keynotes, 2025</h3>
+<ol>
+<li><strong>Self-Supervised Learning, JEPA, World Models, and the Future of AI</strong><br />
+   Harvard CMSA, Sept 16 (1 h 9 min)<br />
+<a href="https://www.youtube.com/watch?v=yUmDRxV0krg">https://www.youtube.com/watch?v=yUmDRxV0krg</a></li>
+<li><strong>Self-Supervised Learning, JEPA, World Models and the Future of AI</strong><br />
+   Harvard Ophthalmology AI Lab (1 h 36 min)<br />
+<a href="https://www.youtube.com/watch?v=PKMVoowl6Hc">https://www.youtube.com/watch?v=PKMVoowl6Hc</a></li>
+<li><strong>Flatiron Institute talk</strong><br />
+   New York, April<br />
+<a href="https://youtu.be/AfqWt1rk7TE">https://youtu.be/AfqWt1rk7TE</a></li>
+<li><strong>AI, Science and Society talk</strong><br />
+   Paris, Feb. Link starts at his talk in a long stream.<br />
+<a href="https://youtu.be/YLDUYm_46n0?t=24301">https://youtu.be/YLDUYm_46n0?t=24301</a></li>
+<li><strong>Shaping the Future of AI Innovations</strong><br />
+   NUS120 Distinguished Speaker Series, Singapore (2 h)<br />
+<a href="https://www.youtube.com/watch?v=m3H2q6MXAzs">https://www.youtube.com/watch?v=m3H2q6MXAzs</a></li>
+<li><strong>Training World Models</strong><br />
+   Global AI Frontiers Symposium, Seoul (2 h 22 min)<br />
+<a href="https://www.youtube.com/watch?v=SQ_H26yRDG8">https://www.youtube.com/watch?v=SQ_H26yRDG8</a></li>
+<li><strong>Deep Learning and Beyond: The New Challenges of AI</strong><br />
+   École nationale des ponts et chaussées, in French (1 h 12 min)<br />
+<a href="https://www.youtube.com/watch?v=Z208NMP7_-0">https://www.youtube.com/watch?v=Z208NMP7_-0</a></li>
+</ol>
+<h3 id="yann-lecun-lectures-and-keynotes-2021-to-2024">Yann LeCun: lectures and keynotes, 2021 to 2024</h3>
+<ol>
+<li><strong>How Could Machines Reach Human-Level Intelligence?</strong><br />
+   Columbia Engineering, Oct 2024<br />
+<a href="https://www.youtube.com/watch?v=xL6Y0dpXEwc">https://www.youtube.com/watch?v=xL6Y0dpXEwc</a></li>
+<li><strong>How Could Machines Reach Human-Level Intelligence?</strong><br />
+   IIT Madras, Oct 22, 2024<br />
+<a href="https://www.youtube.com/live/pjqKHOeykp8">https://www.youtube.com/live/pjqKHOeykp8</a></li>
+<li><strong>Objective-Driven AI: Towards AI Systems That Can Learn, Remember, Reason, and Plan</strong><br />
+   Harvard CMSA, 2024<br />
+<a href="https://www.youtube.com/watch?v=MiqLoAZFRSE">https://www.youtube.com/watch?v=MiqLoAZFRSE</a></li>
+<li><strong>Objective-Driven AI: Towards Machines That Can Learn, Reason, and Plan</strong><br />
+   University of Washington, Lytle Lecture, 2024 (1 h 36 min)<br />
+<a href="https://www.youtube.com/watch?v=d_bdU3LsLzE">https://www.youtube.com/watch?v=d_bdU3LsLzE</a></li>
+<li><strong>A Path Towards Autonomous Machine Intelligence</strong><br />
+   AFRL/AFOSR Distinguished Lecture, 2024 (1 h 3 min)<br />
+<a href="https://www.youtube.com/watch?v=EvSe0ktD95k">https://www.youtube.com/watch?v=EvSe0ktD95k</a></li>
+<li><strong>From Machine Learning to Autonomous Intelligence</strong><br />
+   LMU Munich, Sept 29, 2023. Rat-level and cat-level AI come first.<br />
+<a href="https://www.youtube.com/watch?v=pd0JmT6rYcI">https://www.youtube.com/watch?v=pd0JmT6rYcI</a></li>
+<li><strong>Do Large Language Models Need Sensory Grounding for Meaning and Understanding?</strong><br />
+   CAiRE Seminar, 2023 (1 h 15 min)<br />
+<a href="https://www.youtube.com/watch?v=_A-w6V2_IuI">https://www.youtube.com/watch?v=_A-w6V2_IuI</a></li>
+<li><strong>Will Machine Intelligence Surpass Human Intelligence?</strong><br />
+   Aspen Center for Physics, 2023 (1 h 3 min)<br />
+<a href="https://www.youtube.com/watch?v=AgLW288bO1Q">https://www.youtube.com/watch?v=AgLW288bO1Q</a></li>
+<li><strong>A Path Towards Autonomous Machine Intelligence</strong><br />
+   2023<br />
+<a href="https://www.youtube.com/watch?v=OKkEdTchsiE">https://www.youtube.com/watch?v=OKkEdTchsiE</a></li>
+<li><strong>A Path Towards Human-Level Intelligence</strong><br />
+   IAIFI Colloquium, 2022 (1 h 18 min)<br />
+<a href="https://www.youtube.com/watch?v=_K0h7oEe8BQ">https://www.youtube.com/watch?v=_K0h7oEe8BQ</a></li>
+<li><strong>From Machine Learning to Autonomous Intelligence, Lecture 1</strong><br />
+   Les Houches, 2022 (1 h 30 min)<br />
+<a href="https://www.youtube.com/watch?v=_IqJCWsSo6M">https://www.youtube.com/watch?v=_IqJCWsSo6M</a></li>
+<li><strong>From Machine Learning to Autonomous Intelligence</strong><br />
+   ÖAW-ISTA Lecture, 2022 (1 h 7 min)<br />
+<a href="https://www.youtube.com/watch?v=v2mUQWeCFjE">https://www.youtube.com/watch?v=v2mUQWeCFjE</a></li>
+<li><strong>Joint Embeddings and Latent-Variable Energy-Based Models</strong><br />
+   NYU Deep Learning, 2021 (1 h 52 min)<br />
+<a href="https://www.youtube.com/watch?v=xIn-Czj1g2Q">https://www.youtube.com/watch?v=xIn-Czj1g2Q</a></li>
+</ol>
+<h3 id="yann-lecun-interviews-debates-and-panels">Yann LeCun: interviews, debates, and panels</h3>
+<ol>
+<li><strong>What Comes After LLMs?</strong><br />
+   Unsupervised Learning with Jacob Effron, 2026 (1 h 22 min)<br />
+<a href="https://www.youtube.com/watch?v=ngBraLDqzdI">https://www.youtube.com/watch?v=ngBraLDqzdI</a></li>
+<li><strong>What World Models Mean for Work and Robotics</strong><br />
+   AI and Future of Work, 2026 (49 min)<br />
+<a href="https://www.youtube.com/watch?v=awyjqG5KGcQ">https://www.youtube.com/watch?v=awyjqG5KGcQ</a></li>
+<li><strong>Yann LeCun, AMI Labs</strong><br />
+   Evident, 2026<br />
+<a href="https://www.youtube.com/watch?v=DK0jypclGSk">https://www.youtube.com/watch?v=DK0jypclGSk</a></li>
+<li><strong>World Models for Healthcare</strong><br />
+   With Alex LeBrun, How I Doctor, 2026 (35 min)<br />
+<a href="https://www.youtube.com/watch?v=wsP2f65pcVI">https://www.youtube.com/watch?v=wsP2f65pcVI</a></li>
+<li><strong>World Models: AI After LLMs</strong><br />
+   À la French, 2026 (1 h 32 min)<br />
+<a href="https://www.youtube.com/watch?v=m7ywFu3Yqh8">https://www.youtube.com/watch?v=m7ywFu3Yqh8</a></li>
+<li><strong>Are World Models a Game Changer?</strong><br />
+   AIM, in French, 2026 (49 min)<br />
+<a href="https://www.youtube.com/watch?v=8qXfXu2bsE4">https://www.youtube.com/watch?v=8qXfXu2bsE4</a></li>
+<li><strong>Why LLMs Will Never Get Us to AGI</strong><br />
+   The Information Bottleneck, 2025 (1 h 50 min)<br />
+<a href="https://www.youtube.com/watch?v=7u-DXVADyhc">https://www.youtube.com/watch?v=7u-DXVADyhc</a></li>
+<li><strong>Why Can't AI Make Its Own Discoveries?</strong><br />
+   Big Technology Podcast, 2025 (59 min)<br />
+<a href="https://www.youtube.com/watch?v=qvNCVYkHKfg">https://www.youtube.com/watch?v=qvNCVYkHKfg</a></li>
+<li><strong>Frontiers of AI and Computing</strong><br />
+   With Bill Dally, NVIDIA GTC 2025 (53 min)<br />
+<a href="https://www.youtube.com/watch?v=eyrDM3A_YFc">https://www.youtube.com/watch?v=eyrDM3A_YFc</a></li>
+<li><strong>Beyond LLMs: World Models and Embodied Agents</strong><br />
+   With Pim de Witte, ai-PULSE Paris, 2025 (30 min)<br />
+<a href="https://www.youtube.com/watch?v=tIVfdztqvNk">https://www.youtube.com/watch?v=tIVfdztqvNk</a></li>
+<li><strong>Meta AI, Open Source, Limits of LLMs, AGI, and the Future of AI</strong><br />
+   Lex Fridman Podcast #416, 2024 (2 h 47 min)<br />
+<a href="https://www.youtube.com/watch?v=5t1vTLU7s40">https://www.youtube.com/watch?v=5t1vTLU7s40</a></li>
+<li><strong>What Is Artificial Intelligence Really?</strong><br />
+   People by WTF with Nikhil Kamath, 2024 (1 h 36 min)<br />
+<a href="https://www.youtube.com/watch?v=JAgHUDhaTU0">https://www.youtube.com/watch?v=JAgHUDhaTU0</a></li>
+<li><strong>Filling the Gap in Large Language Models</strong><br />
+   Eye on AI, 2023 (55 min)<br />
+<a href="https://www.youtube.com/watch?v=_a3L4dJytV4">https://www.youtube.com/watch?v=_a3L4dJytV4</a></li>
+</ol>
+<h3 id="other-voices-on-the-limits-of-ai">Other voices on the limits of AI</h3>
+<ol>
+<li><strong>François Chollet: It's Not About Scale, It's About Abstraction</strong><br />
+   AGI-24 keynote, 2024 (46 min)<br />
+<a href="https://www.youtube.com/watch?v=s7_NlkBwdj8">https://www.youtube.com/watch?v=s7_NlkBwdj8</a></li>
+<li><strong>Richard Sutton: Father of RL thinks LLMs are a dead end</strong><br />
+   Dwarkesh Podcast, 2025 (1 h 6 min). A different diagnosis: no goals, no learning from experience.<br />
+<a href="https://www.youtube.com/watch?v=21EYKqUsPfg">https://www.youtube.com/watch?v=21EYKqUsPfg</a></li>
+<li><strong>Melanie Mitchell: The Debate Over "Understanding" in AI's Large Language Models</strong><br />
+   MIT CBMM, April 2024. Lays out both sides.<br />
+<a href="https://cbmm.mit.edu/video/debate-over-%E2%80%9Cunderstanding%E2%80%9D-ai%E2%80%99s-large-language-models">https://cbmm.mit.edu/video/debate-over-%E2%80%9Cunderstanding%E2%80%9D-ai%E2%80%99s-large-language-models</a></li>
+<li><strong>Fei-Fei Li: Spatial Intelligence is the Next Frontier in AI</strong><br />
+   AI Startup School, June 2025 (44 min)<br />
+<a href="https://www.youtube.com/watch?v=_PioN-CpOP0">https://www.youtube.com/watch?v=_PioN-CpOP0</a></li>
+<li><strong>Gary Marcus: Large language models versus "world" models</strong><br />
+   Marketplace, Dec 2025 (audio)<br />
+<a href="https://www.marketplace.org/episode/2025/12/15/large-language-models-versus-world-models">https://www.marketplace.org/episode/2025/12/15/large-language-models-versus-world-models</a></li>
+<li><strong>AI World-Models: Not Happening, a truly "bitter lesson"</strong><br />
+   Published 2025. Challenges world models themselves from Gibson and ecological psychology.<br />
+<a href="https://www.youtube.com/watch?v=NVLeshQDMXE">https://www.youtube.com/watch?v=NVLeshQDMXE</a></li>
+</ol>
+<h3 id="going-deeper-jepa-research-talks">Going deeper: JEPA research talks</h3>
+<ol>
+<li><strong>How to Train JEPA World Models Without Headache</strong><br />
+   Randall Balestriero, WM@Booth, 2026 (inside a long stream)<br />
+<a href="https://www.youtube.com/watch?v=PkaYC3fwEsc">https://www.youtube.com/watch?v=PkaYC3fwEsc</a></li>
+<li><strong>Counterfactual World Models for Real World Deployment</strong><br />
+   Randall Balestriero, Harvard CMSA, 2026 (46 min)<br />
+<a href="https://www.youtube.com/watch?v=HToj4mAXZcM">https://www.youtube.com/watch?v=HToj4mAXZcM</a></li>
+<li><strong>Causal-JEPA and LeWorldModel</strong><br />
+   Hazel Nam and Lucas Maes, Stanford CS25, 2026 (1 h 11 min)<br />
+<a href="https://www.youtube.com/watch?v=GBd7iuJkW08">https://www.youtube.com/watch?v=GBd7iuJkW08</a></li>
+<li><strong>Intuitive Physics in Video World Models</strong><br />
+   Quentin Garrido, 2025 (59 min)<br />
+<a href="https://www.youtube.com/watch?v=dUETiG-6TQM">https://www.youtube.com/watch?v=dUETiG-6TQM</a></li>
+<li><strong>V-JEPA 2: Video Pretraining to Zero-Shot Robot Planning</strong><br />
+   Nicolas Ballas, 2025 (57 min)<br />
+<a href="https://www.youtube.com/watch?v=o8Cexk56oBk">https://www.youtube.com/watch?v=o8Cexk56oBk</a></li>
+<li><strong>JEPA, A Path Towards Autonomous Machine Intelligence (Paper Explained)</strong><br />
+   Yannic Kilcher, 2022<br />
+<a href="https://www.youtube.com/watch?v=jSdHmImyUjk">https://www.youtube.com/watch?v=jSdHmImyUjk</a></li>
+</ol>
+</section><h2 id="papers-and-sources">Papers and sources</h2>
+<ul>
+<li>LeCun, "A Path Towards Autonomous Machine Intelligence" (2022): <a href="https://openreview.net/pdf?id=BZ5a1r-kVsf">https://openreview.net/pdf?id=BZ5a1r-kVsf</a></li>
+<li>Dawid and LeCun, "Introduction to Latent Variable Energy-Based Models" (2023): <a href="https://arxiv.org/abs/2306.02572">https://arxiv.org/abs/2306.02572</a></li>
+<li>Balestriero and LeCun, "LeJEPA" (2025): <a href="https://arxiv.org/abs/2511.08544">https://arxiv.org/abs/2511.08544</a></li>
+<li>Xing, Deng, Hou, and Hu, "Critiques of World Models" (2025, revised 2026): <a href="https://arxiv.org/abs/2507.05169">https://arxiv.org/abs/2507.05169</a></li>
+<li>ARC-AGI-3 paper (2026): <a href="https://arxiv.org/abs/2603.24621">https://arxiv.org/abs/2603.24621</a></li>
+<li>ARC-AGI-3 score history, reported in the Tycho paper (2026): <a href="https://arxiv.org/pdf/2607.28287">https://arxiv.org/pdf/2607.28287</a></li>
+<li>LeCun on robots, self-driving cars, and the house cat, The Next Web: <a href="https://thenextweb.com/news/yann-lecun-ami-world-models-raise-summit-llms">https://thenextweb.com/news/yann-lecun-ami-world-models-raise-summit-llms</a></li>
+<li>Melanie Mitchell, "LLMs and World Models, Part 1" (2025): <a href="https://aiguide.substack.com/p/llms-and-world-models-part-1">https://aiguide.substack.com/p/llms-and-world-models-part-1</a></li>
+<li>JEPA.wiki, a larger index of JEPA talks: <a href="https://jepa.wiki/talks/">https://jepa.wiki/talks/</a></li>
+</ul>
+<h2 id="side-note">Side note</h2>
+<p>I also really respect how much LeCun has spoken out politically. Many people in his position stay quiet. He hasn't.</p></main><a class="top" href="#top">Top</a><script>const q=document.getElementById("q"),n=document.getElementById("n"),L=document.getElementById("list");
+q.addEventListener("input",()=>{const w=q.value.toLowerCase().split(/\s+/).filter(Boolean);let c=0;
+L.querySelectorAll("h3").forEach(h=>{const o=h.nextElementSibling;let k=0;[...o.children].forEach(li=>{const t=(h.textContent+" "+li.textContent).toLowerCase(),ok=w.every(x=>t.includes(x));li.hidden=!ok;k+=ok});h.hidden=o.hidden=!k;c+=k});
+n.textContent=w.length?c+(c===1?" talk":" talks")+" found":""});</script></body></html>
